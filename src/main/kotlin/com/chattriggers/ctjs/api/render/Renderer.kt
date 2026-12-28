@@ -12,7 +12,6 @@ import com.chattriggers.ctjs.internal.mixins.GameRendererAccessor
 import com.chattriggers.ctjs.internal.mixins.LevelRendererAccessor
 import com.chattriggers.ctjs.internal.utils.getOrDefault
 import com.chattriggers.ctjs.internal.utils.toRadians
-import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet
 import gg.essential.elementa.dsl.component1
 import gg.essential.elementa.dsl.component2
 import gg.essential.elementa.dsl.component3
@@ -24,6 +23,7 @@ import net.minecraft.client.player.AbstractClientPlayer
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import org.joml.Matrix4f
 import org.joml.Quaternionf
@@ -787,7 +787,7 @@ object Renderer {
         }
     }
 
-    enum class RenderSnippet(val mcSnippet: Snippet) {
+    enum class RenderSnippet(val mcSnippet: RenderPipeline.Snippet) {
         TERRAIN_SNIPPET(RenderPipelines.TERRAIN_SNIPPET),
         ENTITY_SNIPPET(RenderPipelines.ENTITY_SNIPPET),
         RENDERTYPE_BEACON_BEAM_SNIPPET(RenderPipelines.BEACON_BEAM_SNIPPET),

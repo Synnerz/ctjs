@@ -3,9 +3,11 @@ package com.chattriggers.ctjs.internal.mixins;
 import com.chattriggers.ctjs.api.inventory.Item;
 import com.chattriggers.ctjs.api.message.TextComponent;
 import com.chattriggers.ctjs.api.triggers.TriggerType;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -37,7 +39,7 @@ public class AbstractContainerScreenMixin extends Screen {
         method = "extractTooltip",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V"
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V"
         ),
         cancellable = true
     )
@@ -54,12 +56,12 @@ public class AbstractContainerScreenMixin extends Screen {
     }
 
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
-    private void injectOnMouseClick(Slot slot, int slotId, int buttonNum, ContainerInput containerInput, CallbackInfo ci) {
+    private void injectOnMouseClick(Slot slot, int slotId, MouseButtonEvent event, ContainerInput containerInput, CallbackInfo ci) {
         if (
             (slotId != -999 && containerInput == ContainerInput.THROW) || // dropping item from slot
                 (slotId == -999 && containerInput == ContainerInput.PICKUP) // dropping by clicking outside inventory
         ) {
-            TriggerType.DROP_ITEM.triggerAll(Item.fromMC(menu.getCarried()), buttonNum == 0, ci);
+            TriggerType.DROP_ITEM.triggerAll(Item.fromMC(menu.getCarried()), event.button() == InputConstants.MOUSE_BUTTON_LEFT, ci);
         }
     }
 }

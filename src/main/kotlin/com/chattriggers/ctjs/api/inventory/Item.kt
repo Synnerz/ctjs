@@ -119,7 +119,7 @@ class Item(override val mcValue: ItemStack) : CTWrapper<ItemStack> {
      */
     @JvmOverloads
     fun draw(x: Float = 0f, y: Float = 0f, scale: Float = 1f, z: Float = 200f) {
-        val itemRenderer = Client.getMinecraft().gameRenderer.itemInHandRenderer
+//        val itemRenderer = Client.getMinecraft().gameRenderer.itemInHandRenderer
         val itemRenderState = ItemStackRenderState()
 
         Renderer.pushMatrix()

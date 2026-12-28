@@ -13,7 +13,7 @@ object WorldListener {
 
     fun triggerBlockOutline(bp: MCBlockPos): Boolean {
         val event = CancellableEvent()
-        TriggerType.BLOCK_HIGHLIGHT.triggerAll(BlockPos(bp), event)
+        TriggerType.BLOCK_HIGHLIGHT.triggerAll(BlockPos(bp.x, bp.y, bp.z), event)
         return event.isCanceled()
     }
 

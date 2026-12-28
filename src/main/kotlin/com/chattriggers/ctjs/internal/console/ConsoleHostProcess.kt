@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.resources.Identifier
 import net.minecraft.util.Util
-import org.lwjgl.glfw.GLFW
 import java.awt.Color
 import java.io.BufferedReader
 import java.io.File
@@ -60,8 +59,8 @@ object ConsoleHostProcess : Initializer {
         val keybind = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
                 "ctjs.key.binding.console",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_GRAVE_ACCENT,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_GRAVE,
                 KeyMapping.Category.register(Identifier.parse("ctjs.key.category")),
             )
         )

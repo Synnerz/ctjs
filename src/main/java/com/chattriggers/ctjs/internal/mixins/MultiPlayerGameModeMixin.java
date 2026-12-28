@@ -1,11 +1,16 @@
 package com.chattriggers.ctjs.internal.mixins;
 
+import com.chattriggers.ctjs.api.client.Player;
+import com.chattriggers.ctjs.api.inventory.Item;
+import com.chattriggers.ctjs.api.triggers.TriggerType;
 import com.chattriggers.ctjs.internal.engine.CTEvents;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MultiPlayerGameMode.class)
@@ -19,5 +24,17 @@ public class MultiPlayerGameModeMixin {
     )
     private void injectBreakBlock(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         CTEvents.BREAK_BLOCK.invoker().breakBlock(pos);
+    }
+
+    @Inject(
+        method = "dropItem",
+        at = @At("HEAD"),
+        cancellable = true
+    )
+    private void injectDropSelectedItem(LocalPlayer player, boolean all, CallbackInfo ci) {
+        Item stack = Player.getHeldItem();
+        if (stack != null && !stack.getMcValue().isEmpty()) {
+            TriggerType.DROP_ITEM.triggerAll(stack, all, ci);
+        }
     }
 }

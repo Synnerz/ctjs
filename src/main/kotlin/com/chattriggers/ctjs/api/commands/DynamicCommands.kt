@@ -349,7 +349,7 @@ object DynamicCommands : CommandCollection() {
      */
     @JvmStatic
     fun blockPredicate(): ArgumentType<BlockPredicateWrapper> {
-        val registryAccess = Commands.createValidationContext(VanillaRegistries.createLookup())
+        val registryAccess = Commands.createValidationContext(VanillaRegistries.createWorldLookup())
         val predicate = BlockPredicateArgument.blockPredicate(registryAccess)
         return wrapArgument(predicate, ::BlockPredicateWrapper)
     }
@@ -359,7 +359,7 @@ object DynamicCommands : CommandCollection() {
      */
     @JvmStatic
     fun blockState(): ArgumentType<BlockStateArgumentWrapper> {
-        val registryAccess = Commands.createValidationContext(VanillaRegistries.createLookup())
+        val registryAccess = Commands.createValidationContext(VanillaRegistries.createWorldLookup())
         val predicate = BlockStateArgument.block(registryAccess)
         return wrapArgument(predicate, ::BlockStateArgumentWrapper)
     }
@@ -452,7 +452,7 @@ object DynamicCommands : CommandCollection() {
      */
     @JvmStatic
     fun itemPredicate(): ArgumentType<(Item) -> Boolean> {
-        val registryAccess = Commands.createValidationContext(VanillaRegistries.createLookup())
+        val registryAccess = Commands.createValidationContext(VanillaRegistries.createWorldLookup())
         val predicate = ItemPredicateArgument.itemPredicate(registryAccess)
         return wrapArgument(predicate) { pred -> { pred.test(it.mcValue) } }
     }
@@ -468,7 +468,7 @@ object DynamicCommands : CommandCollection() {
      */
     @JvmStatic
     fun itemStack(): ArgumentType<ItemStackArgumentWrapper> {
-        val registryAccess = Commands.createValidationContext(VanillaRegistries.createLookup())
+        val registryAccess = Commands.createValidationContext(VanillaRegistries.createWorldLookup())
         val arg = ItemArgument.item(registryAccess)
         return wrapArgument(arg, ::ItemStackArgumentWrapper)
     }
@@ -710,11 +710,15 @@ object DynamicCommands : CommandCollection() {
             Player.getRotation(),
             null as ServerLevel,
             { true }, // TODO: figure out if `true` should be returned or `false`
-            Player.getName(),
+//            Player.getName(),
             Player.getDisplayName(),
             null as MinecraftServer,
-            Player.toMC(),
-        )
+//            Player.toMC()?.livingEntity as MCEntity,
+        ).let {
+            val player = Player.toMC()?.livingEntity ?: return@let it
+
+            return@let it.withEntity(player)
+        }
     }
 
     private fun <T, U> wrapArgument(base: ArgumentType<T>, block: (T) -> U): ArgumentType<U> {

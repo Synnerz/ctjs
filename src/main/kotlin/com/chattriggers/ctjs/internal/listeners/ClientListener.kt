@@ -19,6 +19,7 @@ import com.chattriggers.ctjs.internal.engine.CTEvents
 import com.chattriggers.ctjs.internal.engine.JSContextFactory
 import com.chattriggers.ctjs.internal.engine.JSLoader
 import com.chattriggers.ctjs.internal.utils.Initializer
+import com.mojang.blaze3d.platform.InputConstants
 import gg.essential.universal.UMatrixStack
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
@@ -28,7 +29,6 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
 import net.fabricmc.fabric.api.event.player.*
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionResult
-import org.lwjgl.glfw.GLFW
 import org.mozilla.javascript.Context
 
 object ClientListener : Initializer {
@@ -102,7 +102,8 @@ object ClientListener : Initializer {
 
             ScreenKeyboardEvents.allowKeyPress(screen).register { _, input ->
                 val event = CancellableEvent()
-                TriggerType.GUI_KEY.triggerAll(GLFW.glfwGetKeyName(input.key, input.scancode), input.key, screen, event)
+                val key = InputConstants.getKey(input)
+                TriggerType.GUI_KEY.triggerAll(key.name, input.key, screen, event)
                 !event.isCancelled()
             }
         }

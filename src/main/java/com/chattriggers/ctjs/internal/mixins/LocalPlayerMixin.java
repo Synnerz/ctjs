@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LocalPlayer.class)
 public class LocalPlayerMixin {
-    @Inject(method = "drop", at = @At("HEAD"), cancellable = true)
-    private void injectDropSelectedItem(boolean entireStack, CallbackInfoReturnable<Boolean> cir) {
-        // dropping item while not in gui
-        Item stack = Player.getHeldItem();
-        if (stack != null && !stack.getMcValue().isEmpty()) {
-            TriggerType.DROP_ITEM.triggerAll(stack, entireStack, cir);
-        }
-    }
+//    @Inject(method = "drop", at = @At("HEAD"), cancellable = true)
+//    private void injectDropSelectedItem(boolean entireStack, CallbackInfoReturnable<Boolean> cir) {
+//        // dropping item while not in gui
+//        Item stack = Player.getHeldItem();
+//        if (stack != null && !stack.getMcValue().isEmpty()) {
+//            TriggerType.DROP_ITEM.triggerAll(stack, entireStack, cir);
+//        }
+//    }
 }

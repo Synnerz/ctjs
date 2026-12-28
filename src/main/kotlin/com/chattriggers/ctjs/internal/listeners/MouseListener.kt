@@ -6,9 +6,9 @@ import com.chattriggers.ctjs.api.triggers.TriggerType
 import com.chattriggers.ctjs.api.world.World
 import com.chattriggers.ctjs.internal.engine.CTEvents
 import com.chattriggers.ctjs.internal.utils.Initializer
+import com.mojang.blaze3d.platform.InputConstants
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
-import org.lwjgl.glfw.GLFW
 
 internal object MouseListener : Initializer {
     private val mouseState = mutableMapOf<Int, Int>()
@@ -80,10 +80,10 @@ internal object MouseListener : Initializer {
         val x = Client.getMouseX()
         val y = Client.getMouseY()
 
-        CTEvents.MOUSE_CLICKED.invoker().process(x, y, button, action == GLFW.GLFW_PRESS)
+        CTEvents.MOUSE_CLICKED.invoker().process(x, y, button, action == InputConstants.PRESS)
         mouseState[button] = action
 
-        if (action == GLFW.GLFW_PRESS) {
+        if (action == InputConstants.PRESS) {
             draggedState[button] = State(x, y)
         } else {
             draggedState.remove(button)

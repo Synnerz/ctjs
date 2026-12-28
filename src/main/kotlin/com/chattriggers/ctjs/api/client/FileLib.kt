@@ -1,8 +1,10 @@
 package com.chattriggers.ctjs.api.client
 
 import com.chattriggers.ctjs.CTJS
+import com.mojang.blaze3d.Blaze3D
 import net.minecraft.util.Util
 import java.io.*
+import java.net.URI
 import java.net.UnknownHostException
 import java.nio.charset.Charset
 import java.util.*
@@ -299,7 +301,7 @@ object FileLib {
      */
     @JvmStatic
     fun open(url: String) {
-        Util.getPlatform().openUri(url)
+        Blaze3D.openUri(URI.create(url))
     }
 
     /**
@@ -309,6 +311,6 @@ object FileLib {
      */
     @JvmStatic
     fun open(path: File) {
-        Util.getPlatform().openFile(path)
+        Blaze3D.openPath(path.toPath())
     }
 }
