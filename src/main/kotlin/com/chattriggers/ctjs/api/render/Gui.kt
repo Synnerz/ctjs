@@ -6,16 +6,17 @@ import com.chattriggers.ctjs.api.triggers.RegularTrigger
 import com.chattriggers.ctjs.api.triggers.TriggerType
 import com.chattriggers.ctjs.internal.mixins.AbstractWidgetAccessor
 import com.chattriggers.ctjs.internal.utils.asMixin
-import gg.essential.universal.UKeyboard
 import gg.essential.universal.UMatrixStack
-import gg.essential.universal.UScreen
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 
 class Gui @JvmOverloads constructor(
     title: TextComponent = TextComponent(""),
-) : UScreen(unlocalizedName = title.formattedText) {
+) : Screen(title) {
     private var onDraw: RegularTrigger? = null
     private var onClick: RegularTrigger? = null
     private var onScroll: RegularTrigger? = null
@@ -213,8 +214,8 @@ class Gui @JvmOverloads constructor(
         onClosed = null
     }
 
-    override fun initScreen(width: Int, height: Int) {
-        super.initScreen(width, height)
+    override fun init() {
+        super.init()
 
         ScreenMouseEvents.afterMouseScroll(this).register { _, x, y, _, dy, _ ->
             onScroll?.trigger(arrayOf(x, y, dy))
@@ -228,62 +229,56 @@ class Gui @JvmOverloads constructor(
     /**
      * Internal method to run trigger. Not meant for public use
      */
-    override fun onScreenClose() {
-        super.onScreenClose()
+    override fun removed() {
+        super.removed()
         onClosed?.trigger(arrayOf(this))
     }
 
     /**
      * Internal method to run trigger. Not meant for public use
      */
-    override fun onMouseClicked(mouseX: Double, mouseY: Double, mouseButton: Int) {
-        super.onMouseClicked(mouseX, mouseY, mouseButton)
-        onClick?.trigger(arrayOf<Number>(mouseX, mouseY, mouseButton))
-    }
-
-    /**
-     * Internal method to run trigger. Not meant for public use
-     *
-     * Note: [state] is actually the mouse button, no clue why it's named that
-     */
-    override fun onMouseReleased(mouseX: Double, mouseY: Double, state: Int) {
-        super.onMouseReleased(mouseX, mouseY, state)
-        onMouseReleased?.trigger(arrayOf<Number>(mouseX, mouseY, state))
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val handled = super.mouseClicked(event, doubleClick)
+        onClick?.trigger(arrayOf<Number>(event.x(), event.y(), event.button()))
+        return handled
     }
 
     /**
      * Internal method to run trigger. Not meant for public use
      */
-    override fun onMouseDragged(
-        x: Double,
-        y: Double,
-        clickedButton: Int,
-        timeSinceLastClick: Long,
-    ) {
-        super.onMouseDragged(x, y, clickedButton, timeSinceLastClick)
-        onMouseDragged?.trigger(arrayOf(mouseX, mouseY, clickedButton))
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val handled = super.mouseReleased(event)
+        onMouseReleased?.trigger(arrayOf<Number>(event.x(), event.y(), event.button()))
+        return handled
     }
 
     /**
      * Internal method to run trigger. Not meant for public use
      */
-    override fun onDrawScreen(
-        matrixStack: UMatrixStack,
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        val handled = super.mouseDragged(event, dx, dy)
+        onMouseDragged?.trigger(arrayOf(mouseX, mouseY, event.button()))
+        return handled
+    }
+
+    /**
+     * Internal method to run trigger. Not meant for public use
+     */
+    override fun extractRenderState(
+        graphics: GuiGraphicsExtractor,
         mouseX: Int,
         mouseY: Int,
         partialTicks: Float,
     ) {
-        super.onDrawScreen(matrixStack, mouseX, mouseY, partialTicks)
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks)
 
-        @Suppress("UNCHECKED_CAST")
-        val drawContexts = drawContextsField.get(this) as List<GuiGraphicsExtractor>
-        Renderer.pushMatrix(UMatrixStack(drawContexts.last().pose()))
+        Renderer.pushMatrix(UMatrixStack(graphics.pose()))
 
         Renderer.partialTicks = partialTicks
 
         this.mouseX = mouseX
         this.mouseY = mouseY
-        onDraw?.trigger(arrayOf(drawContexts.last(), mouseX, mouseY, partialTicks))
+        onDraw?.trigger(arrayOf(graphics, mouseX, mouseY, partialTicks))
 
         Renderer.popMatrix()
     }
@@ -291,15 +286,18 @@ class Gui @JvmOverloads constructor(
     /**
      * Internal method to run trigger. Not meant for public use
      */
-    override fun onKeyPressed(keyCode: Int, typedChar: Char, modifiers: UKeyboard.Modifiers?) {
-        super.onKeyPressed(keyCode, typedChar, modifiers)
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val handled = super.keyPressed(event)
 
+        val keyCode = event.key()
         if (keyCode != 0) {
             var char = keyCode.toChar()
-            if (modifiers?.isShift != true)
+            if (!event.hasShiftDown())
                 char = char.lowercaseChar()
             onKeyTyped?.trigger(arrayOf<Any>(char, keyCode))
         }
+
+        return handled
     }
 
     /**
@@ -499,10 +497,4 @@ class Gui @JvmOverloads constructor(
      * @param text the contents of the tooltip
      */
     fun setTooltip(text: String) = setTooltip(TextComponent(text))
-
-    private companion object {
-        private val drawContextsField = UScreen::class.java.getDeclaredField("drawContexts").also {
-            it.isAccessible = true
-        }
-    }
 }
